@@ -1,0 +1,9 @@
+node_modules/
+.next/
+# Every env file Next.js loads (.env, .env.local, .env.production, ...). Only the template is tracked.
+.env*
+!.env.example
+tsconfig.tsbuildinfo
+.wrangler/
+
+.open-next/

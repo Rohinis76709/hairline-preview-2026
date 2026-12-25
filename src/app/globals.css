@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  /* One typeface for the redesign: headings use Geist as well. */
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-headings: var(--headings);
+
+  /*
+   * The drawing-sheet palette, as utilities like bg-ls-paper or text-ls-slate. The sheet is dark:
+   * "paper" is the obsidian ground and "ink" the off-white that draws on it.
+   */
+  --color-ls-paper: #0B0D10;        /* page ground, and text on ink or accent fills */
+  --color-ls-surface: #11151B;      /* raised: cards, menus, modals, fields, solids in drawings */
+  --color-ls-wash: #1A1F27;         /* hover and placeholder fill */
+  --color-ls-ink: #F3F4F6;          /* headings, strong text, strokes, light buttons */
+  --color-ls-slate: #9CA3AF;        /* body and secondary text */
+  --color-ls-line: rgba(255, 255, 255, 0.12); /* the 1px grid */
+  --color-ls-rule: #6B7280;         /* control borders, over 3:1 on paper and surface */
+  --color-ls-accent: #F59E0B;       /* primary CTA only */
+}
+
+:root {
+  --background: #0B0D10;
+  --foreground: #9CA3AF;
+  --card: #11151B;
+  --card-foreground: #9CA3AF;
+  --popover: #11151B;
+  --popover-foreground: #9CA3AF;
+  --primary: #F3F4F6;
+  --primary-foreground: #0B0D10;
+  --secondary: #1A1F27;
+  --secondary-foreground: #F3F4F6;
+  --muted: #1A1F27;
+  --muted-foreground: #9CA3AF;
+  --accent: #1A1F27;
+  --accent-foreground: #F3F4F6;
+  --headings: #F3F4F6;
+  --destructive: #F87171;
+  --destructive-foreground: #0B0D10;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: #6B7280;
+  --ring: #F3F4F6;
+  --radius: 0;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  html {
+    @apply scroll-smooth;
+    scroll-padding-top: 6rem;
+    /* Keeps the layout still when the mobile menu locks page scroll on desktop-size screens. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ls-ink);
+    outline-offset: 3px;
+  }
+
+  /* <main> only receives focus from the skip link; no ring around the whole page. */
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+  
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  h1, h2 {
+    @apply font-sans font-normal tracking-tight;
+    color: var(--headings);
+  }
+  
+  h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+    color: var(--headings);
+  }
+
+}
+
+/* ---- The sheet: one frame, ruled into cells ---- */
+
+/*
+ * The page frame. Every section draws the same two vertical hairlines, so stacked sections read as
+ * one continuous sheet. ls-container adds the cell padding for sections that are a single cell.
+ */
+@utility ls-frame {
+  width: calc(100% - 2 * clamp(12px, 2.6vw, 40px));
+  max-width: 1440px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--color-ls-line);
+}
+
+@utility ls-container {
+  @apply ls-frame;
+  padding-inline: clamp(18px, 2.8vw, 40px);
+}
+
+@utility ls-cell {
+  padding: clamp(24px, 2.8vw, 40px) clamp(18px, 2.8vw, 40px);
+}
+
+/* A grid whose 1px gaps are the hairlines. Fill every row, or the empty track shows as a grey block. */
+@utility ls-grid {
+  display: grid;
+  gap: 1px;
+  /* The line colour is translucent: lay it over opaque paper, inside the border, so nested grids never double it. */
+  background-color: var(--color-ls-paper);
+  background-image: linear-gradient(var(--color-ls-line) 0 0);
+  background-clip: padding-box;
+  :where(& > *) {
+    background-color: var(--color-ls-paper);
+  }
+}
+
+@utility ls-section-y {
+  padding-block: clamp(48px, 5.5vw, 80px);
+}
+
+/* Section hatching from architectural drawings, for the cells left empty on purpose. */
+@utility ls-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--color-ls-line) 0 1px, transparent 1px 9px);
+}
+
+@keyframes ls-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Pen strokes: shapes need pathLength={1}. No fill-mode forwards, so the finished line has no dash seams. */
+@keyframes ls-trace {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
+@utility ls-trace {
+  animation: ls-trace 1.4s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+/* Load-in for the hero and menus. Stagger with [animation-delay:...]. */
+@utility ls-rise {
+  animation: ls-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/*
+ * Scroll motion in plain CSS: the element plays its entrance as it scrolls into view. Browsers
+ * without scroll timelines, print and reduced motion all get the finished state, never hidden content.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ls-reveal {
+      animation: ls-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 260px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
